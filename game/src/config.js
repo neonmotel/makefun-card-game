@@ -1,4 +1,3 @@
-// Embercrown 全局配置：花色、卡牌目录、规则常量、逻辑分辨率。纯数据，不接触 DOM。
 export const SCREEN_WIDTH = 1280;
 export const SCREEN_HEIGHT = 720;
 

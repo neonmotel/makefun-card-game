@@ -1,4 +1,3 @@
-// 纯规则层：随机数、洗牌、卡牌实例、落位力量、圣所总计、共鸣、结算与胜负判定。不触碰 DOM。
 import { CARD_CATALOG, RESOLVE_START, DAMAGE_PER_LANE, LANE_COUNT, LANE_CAP, RESONANCE_BONUS, ROUND_LIMIT, otherOwner } from './config.js';
 
 export function createRng(seed) {
@@ -88,7 +87,6 @@ export function applyLaneOutcome(state, outcome) {
 	return before - target.resolve;
 }
 
-// 胜负判定（不重复扣血）：Resolve 归零判负（同归于尽比总力），第 12 轮结束比 Resolve 再比总力，平局归 Dawn。
 export function judgeMatch(state) {
 	const playerResolve = state.players.player.resolve;
 	const aiResolve = state.players.ai.resolve;

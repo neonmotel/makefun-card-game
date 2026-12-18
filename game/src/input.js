@@ -1,4 +1,3 @@
-// 鼠标 / 键盘 / 拖拽输入层：命中检测与手势识别，把语义动作回调给 controller。只更新 ui 的悬停/拖拽字段。
 import { buttonAt, clientToLogical, computeView, laneAt, handHit, handHoverHit, hitRect, TITLE_RECTS, OVERLAY_RECTS, HELP_RECTS, RECTS } from './layout.js';
 
 const DRAG_THRESHOLD = 7;

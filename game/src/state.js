@@ -1,4 +1,3 @@
-// 游戏状态机（纯逻辑）：创建对局、回合开始、抽牌、出牌、Dusk 按 Oath 执行、逐圣所结算与收尾。
 import { RESOLVE_START, LANE_COUNT, LANE_CAP, HAND_LIMIT, INITIAL_HAND, ROUND_LIMIT, maxFocusForRound, otherOwner } from './config.js';
 import { createRng, createDeck, computePlayedPower, getLaneOutcomes, applyLaneOutcome, judgeMatch, checkPlay, resolveSanctums } from './rules.js';
 import { planOath } from './ai.js';

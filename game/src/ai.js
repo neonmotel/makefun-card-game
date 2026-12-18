@@ -1,4 +1,3 @@
-// Dusk 的 Oath 规划：只看自己手牌/Focus/棋盘与玩家当前棋盘，暴力枚举合法落位方案取最优，同分用 seeded RNG 稳定挑选。
 import { LANE_COUNT, LANE_CAP, HAND_LIMIT, RESOLVE_START, otherOwner } from './config.js';
 import { laneTotal } from './rules.js';
 

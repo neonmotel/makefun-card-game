@@ -1,26 +1,20 @@
-// 动画与粒子：飞牌、翻面、飘字、震动、圣所脉冲、余烬、彩带与灰烬，以及按毫秒调度的 timeline。随机源为注入的 seeded rng。
 function clamp01(v) {
 	return Math.max(0, Math.min(1, v));
 }
-
 export function easeInOutCubic(t) {
 	return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
-
 export function easeOutCubic(t) {
 	return 1 - Math.pow(1 - t, 3);
 }
-
 export function easeOutBack(t) {
 	const c1 = 1.70158;
 	const c3 = c1 + 1;
 	return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 }
-
 function lerp(a, b, t) {
 	return a + (b - a) * t;
 }
-
 export function sampleFlight(flight, time) {
 	const raw = (time - flight.start) / flight.duration;
 	if (raw < 0) return null;
@@ -51,7 +45,6 @@ export function sampleFlight(flight, time) {
 	const sh = h * scale;
 	return { x: cx - sw / 2, y: cy - sh / 2, w: sw, h: sh, rot, showFront, scaleX, u };
 }
-
 export function createAnimator({ rng }) {
 	const anim = {
 		rng,
@@ -70,27 +63,21 @@ export function createAnimator({ rng }) {
 		shake: { amp: 0, start: -99999, duration: 1 },
 		emberTimer: 0,
 	};
-
 	function rand() {
 		return anim.rng ? anim.rng() : 0.5;
 	}
-
 	function randRange(lo, hi) {
 		return lo + (hi - lo) * rand();
 	}
-
 	anim.schedule = function schedule(delayMs, fn) {
 		anim.timeline.push({ at: anim.time + Math.max(0, delayMs), fn, seq: anim.timelineSeq++ });
 	};
-
 	anim.clearTimeline = function clearTimeline() {
 		anim.timeline.length = 0;
 	};
-
 	anim.pendingTimeline = function pendingTimeline() {
 		return anim.timeline.length > 0;
 	};
-
 	anim.reset = function reset() {
 		anim.timeline.length = 0;
 		anim.flying.length = 0;
@@ -107,7 +94,6 @@ export function createAnimator({ rng }) {
 		anim.time = 0;
 		anim.emberTimer = 0;
 	};
-
 	anim.flyCard = function flyCard(opts) {
 		const flight = {
 			card: opts.card ?? null,
@@ -125,7 +111,6 @@ export function createAnimator({ rng }) {
 		anim.flying.push(flight);
 		return flight;
 	};
-
 	anim.floatText = function floatText(opts) {
 		anim.floatTexts.push({
 			x: opts.x,
@@ -140,7 +125,6 @@ export function createAnimator({ rng }) {
 			outline: opts.outline ?? 'rgba(6,8,16,0.85)',
 		});
 	};
-
 	anim.burst = function burst(opts) {
 		const count = opts.count ?? 18;
 		const colors = opts.colors ?? ['#f3d98b'];
@@ -172,26 +156,21 @@ export function createAnimator({ rng }) {
 		}
 		if (anim.bursts.length > 900) anim.bursts.splice(0, anim.bursts.length - 900);
 	};
-
 	anim.triggerShake = function triggerShake(amp = 7, duration = 320) {
 		anim.shake = { amp, start: anim.time, duration };
 	};
-
 	anim.shakeOffset = function shakeOffset() {
 		const elapsed = anim.time - anim.shake.start;
 		if (elapsed < 0 || elapsed > anim.shake.duration) return { x: 0, y: 0 };
 		const k = 1 - elapsed / anim.shake.duration;
 		return { x: Math.sin(elapsed * 0.085) * anim.shake.amp * k, y: Math.cos(elapsed * 0.14) * anim.shake.amp * 0.7 * k };
 	};
-
 	anim.lanePulse = function lanePulse(lane, outcome, duration = 760) {
 		anim.lanePulses.push({ lane, outcome, start: anim.time, duration });
 	};
-
 	anim.hitResolve = function hitResolve(owner) {
 		anim.resolveHit[owner] = anim.time;
 	};
-
 	anim.spawnEmbers = function spawnEmbers(count) {
 		for (let i = 0; i < count; i += 1) {
 			const maxLife = randRange(5200, 11000);
@@ -208,7 +187,6 @@ export function createAnimator({ rng }) {
 			});
 		}
 	};
-
 	anim.spawnAmbientEmber = function spawnAmbientEmber() {
 		const maxLife = randRange(5600, 11500);
 		anim.embers.push({
@@ -223,9 +201,7 @@ export function createAnimator({ rng }) {
 			hue: rand() < 0.72 ? 'ember' : 'gold',
 		});
 	};
-
 	const CONFETTI_COLORS = ['#f3d98b', '#ffe9b0', '#e8b84f', '#ff8a4c', '#4ec9f5', '#86d98f', '#c3a1ff', '#f7efe0'];
-
 	anim.celebrateVictory = function celebrateVictory() {
 		for (let i = 0; i < 150; i += 1) {
 			const maxLife = randRange(3000, 5600);
@@ -249,7 +225,6 @@ export function createAnimator({ rng }) {
 		anim.burst({ x: 640, y: 250, count: 90, colors: ['#ffe9b0', '#f3d98b', '#e8b84f', '#fff6dc'], speed: 340, gravity: 120, life: 1500, size: 3.2, shape: 'spark' });
 		anim.burst({ x: 640, y: 250, count: 26, colors: ['#f3d98b', '#ffd77a'], speed: 150, gravity: -30, life: 2200, size: 2.6, shape: 'diamond' });
 	};
-
 	anim.mournDefeat = function mournDefeat() {
 		for (let i = 0; i < 120; i += 1) {
 			const maxLife = randRange(3600, 6800);
@@ -269,12 +244,10 @@ export function createAnimator({ rng }) {
 			});
 		}
 	};
-
 	anim.update = function update(dtMs) {
 		const dt = Math.max(0, Math.min(dtMs, 60));
 		anim.time += dt;
 		const time = anim.time;
-
 		if (anim.timeline.length > 0) {
 			const due = anim.timeline.filter((e) => e.at <= time).sort((a, b) => a.at - b.at || a.seq - b.seq);
 			if (due.length > 0) {
@@ -282,7 +255,6 @@ export function createAnimator({ rng }) {
 				for (const entry of due) entry.fn();
 			}
 		}
-
 		if (anim.ambientMode) {
 			anim.emberTimer -= dt;
 			while (anim.emberTimer <= 0) {
@@ -297,7 +269,6 @@ export function createAnimator({ rng }) {
 			e.vy *= Math.pow(0.999, dt / 16.67);
 		}
 		anim.embers = anim.embers.filter((e) => e.life < e.maxLife && e.y > -30);
-
 		for (const f of anim.flying) {
 			if (!f.finished && time >= f.start + f.duration) {
 				f.finished = true;
@@ -306,7 +277,6 @@ export function createAnimator({ rng }) {
 		}
 		anim.flying = anim.flying.filter((f) => time < f.start + f.duration + 50);
 		anim.floatTexts = anim.floatTexts.filter((t) => time < t.start + t.duration);
-
 		const sec = dt / 1000;
 		for (const p of anim.bursts) {
 			p.life -= dt;
@@ -319,7 +289,6 @@ export function createAnimator({ rng }) {
 			p.rot += p.vr * sec;
 		}
 		anim.bursts = anim.bursts.filter((p) => p.life > 0);
-
 		for (const c of anim.confetti) {
 			c.life += dt;
 			c.y += c.vy * sec;
@@ -327,7 +296,6 @@ export function createAnimator({ rng }) {
 			c.rot += c.vr * sec;
 		}
 		anim.confetti = anim.confetti.filter((c) => c.life < c.maxLife && c.y < 780);
-
 		for (const a of anim.ash) {
 			a.life += dt;
 			a.y += a.vy * sec;
@@ -337,6 +305,5 @@ export function createAnimator({ rng }) {
 		anim.ash = anim.ash.filter((a) => a.life < a.maxLife && a.y < 760);
 		anim.lanePulses = anim.lanePulses.filter((p) => time < p.start + p.duration);
 	};
-
 	return anim;
 }

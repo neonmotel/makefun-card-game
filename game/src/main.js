@@ -1,4 +1,3 @@
-// 启动与总控：固定逻辑帧循环、屏幕状态机、timeline 驱动 Dusk 回合与结算，接线 input / state / render / animation / audio。
 import { SUITS, LANE_COUNT, RESOLVE_START, DAMAGE_PER_LANE } from './config.js';
 import { createGame, createUiState, startRound, playCard, finishPlayerTurn, executeDuskOathNext, beginResolution, applyLaneResult, concludeRound, summarizeState } from './state.js';
 import { createRng } from './rules.js';
@@ -8,7 +7,6 @@ import { createAudio } from './audio.js';
 import { createAnimator } from './animation.js';
 import { buildSceneState, stageScene } from './shots.js';
 import { layout, handLayout, slotRect, duskHandLayout, deckRect, panelRect, RECTS } from './layout.js';
-
 const VERSION = '1.0.0';
 const params = new URLSearchParams(window.location.search);
 const sceneParam = params.get('scene');
@@ -18,7 +16,6 @@ const baseSeed = hasSeedParam ? seedParam >>> 0 : Math.floor(Math.random() * 429
 const canvas = document.getElementById('game');
 const statusEl = document.getElementById('status');
 const renderer = createRenderer(canvas);
-
 function debugApi(getUi, getGame, getAnim) {
 	return {
 		getState: () => {
@@ -42,7 +39,6 @@ function debugApi(getUi, getGame, getAnim) {
 		version: VERSION,
 	};
 }
-
 if (sceneParam) {
 	const sceneSeed = hasSeedParam ? baseSeed : 7;
 	const scene = buildSceneState(sceneParam, sceneSeed);
@@ -61,7 +57,6 @@ if (sceneParam) {
 } else {
 	bootInteractive();
 }
-
 function bootInteractive() {
 	const audio = createAudio();
 	const animator = createAnimator({ rng: createRng((baseSeed ^ 0xc0ffee) >>> 0) });
@@ -69,15 +64,12 @@ function bootInteractive() {
 	let ui = createUiState();
 	let seedsUsed = 0;
 	let inputLockUntil = 0;
-
 	function showToast(message) {
 		ui.toast = { text: message, until: animator.time + 1500 };
 	}
-
 	function showDrawSkipped(ev) {
 		if (ev.owner === 'player') showToast(ev.reason === 'hand-full' ? 'Hand is full — draw skipped' : 'Deck is empty — no draw');
 	}
-
 	function updateStatus() {
 		if (!statusEl) return;
 		if (ui.screen === 'title') {
@@ -92,15 +84,12 @@ function bootInteractive() {
 		const phaseText = game.phase === 'playerTurn' ? 'Your turn.' : game.phase === 'duskTurn' ? 'Dusk is answering its Oath.' : 'Resolving the Sanctums.';
 		statusEl.textContent = `Round ${game.round} of 12. Dawn Resolve ${game.players.player.resolve}, Dusk Resolve ${game.players.ai.resolve}. Focus ${game.players.player.focus} of ${game.players.player.maxFocus}. ${phaseText}`;
 	}
-
 	function canPlayerAct() {
 		return ui.screen === 'playing' && Boolean(game) && !game.gameOver && game.phase === 'playerTurn' && !ui.helpOpen && animator.time >= inputLockUntil;
 	}
-
 	function resolveAnchor(owner) {
 		return owner === 'player' ? { x: 125, y: 598 } : { x: 136, y: 116 };
 	}
-
 	function presentDraw(ev, delay = 0) {
 		const owner = ev.owner;
 		const card = ev.card;
@@ -132,7 +121,6 @@ function bootInteractive() {
 		}
 		animator.schedule(delay + 40, () => audio.play('draw'));
 	}
-
 	function presentStartEvents(events, delayBase = 0) {
 		let order = 0;
 		for (const ev of events) {
@@ -144,7 +132,6 @@ function bootInteractive() {
 			}
 		}
 	}
-
 	function presentEvents(events, context = {}) {
 		for (const ev of events) {
 			if (ev.type === 'play') {
@@ -182,7 +169,7 @@ function bootInteractive() {
 			} else if (ev.type === 'heal') {
 				if (ev.amount > 0) {
 					const anchor = resolveAnchor(ev.owner);
-					animator.floatText({ x: anchor.x, y: anchor.y, text: `+${ev.amount}`, color: '#9df2ac', size: 30, delay: 140, duration: 950, rise: 44 });
+					animator.floatText({ x: anchor.x, y: anchor.y, text: `+${ev.amount}`, color: '#9df2ac', size: 34, delay: 140, duration: 950, rise: 44 });
 					animator.burst({ x: anchor.x, y: anchor.y, count: 14, colors: ['#9df2ac', '#d9ffe1', '#6fd98a'], speed: 120, gravity: -40, life: 800, size: 2.4 });
 					audio.play('heal');
 				}
@@ -193,7 +180,6 @@ function bootInteractive() {
 			}
 		}
 	}
-
 	function attemptPlay(lane, handIndex) {
 		if (!canPlayerAct()) return;
 		const hand = game.players.player.hand;
@@ -213,29 +199,27 @@ function bootInteractive() {
 		presentEvents(result.events, { from });
 		updateStatus();
 	}
-
 	function applyLaneVisuals(outcome) {
 		const lane = outcome.lane;
 		const rect = panelRect(lane);
 		const cx = rect.x + rect.w / 2;
 		animator.lanePulse(lane, outcome.outcome, 780);
 		if (outcome.outcome === 'tie') {
-			animator.floatText({ x: cx, y: rect.y + 210, text: 'TIE', color: '#ece4d2', size: 26, duration: 820, rise: 26 });
+			animator.floatText({ x: cx, y: rect.y + 210, text: 'TIE', color: '#ece4d2', size: 28, duration: 820, rise: 26 });
 			audio.play('click');
 			return;
 		}
 		const winner = outcome.outcome;
 		const victim = winner === 'player' ? 'ai' : 'player';
 		const colors = winner === 'player' ? ['#ffe9b0', '#f3d98b', '#ffb86b'] : ['#d9c8ff', '#a98cff', '#7a5be0'];
-		animator.burst({ x: cx, y: rect.y + 250, count: 28, colors, speed: 230, gravity: 180, life: 820, size: 3, shape: 'spark' });
+		animator.burst({ x: cx, y: rect.y + 250, count: 30, colors, speed: 250, gravity: 180, life: 820, size: 3, shape: 'spark' });
 		animator.hitResolve(victim);
-		animator.triggerShake(7, 320);
+		animator.triggerShake(8, 340);
 		audio.play('damage');
 		const anchor = resolveAnchor(victim);
-		animator.floatText({ x: anchor.x, y: anchor.y, text: `-${DAMAGE_PER_LANE}`, color: '#ff7d72', size: 44, duration: 1000, rise: 52, weight: 800 });
+		animator.floatText({ x: anchor.x, y: anchor.y, text: `-${DAMAGE_PER_LANE}`, color: '#ff7d72', size: 52, duration: 1000, rise: 54, weight: 800 });
 		if (outcome.playerResonance || outcome.aiResonance) animator.schedule(140, () => audio.play('resonance'));
 	}
-
 	function finishGame() {
 		animator.schedule(640, () => {
 			ui.screen = 'gameover';
@@ -254,7 +238,6 @@ function bootInteractive() {
 			updateStatus();
 		});
 	}
-
 	function beginNextRound() {
 		if (!game || game.gameOver) return;
 		const events = startRound(game);
@@ -266,7 +249,6 @@ function bootInteractive() {
 		audio.play('turn');
 		updateStatus();
 	}
-
 	function runDuskSequence() {
 		const items = game.oath.items.slice();
 		const itemStep = 640;
@@ -299,7 +281,6 @@ function bootInteractive() {
 			});
 		});
 	}
-
 	function attemptEndTurn() {
 		if (!canPlayerAct()) return;
 		if (animator.pendingTimeline()) return;
@@ -313,7 +294,6 @@ function bootInteractive() {
 		updateStatus();
 		runDuskSequence();
 	}
-
 	function playOpeningDeal() {
 		const hand = game.players.player.hand;
 		const slots = handLayout(hand.length, []);
@@ -355,7 +335,6 @@ function bootInteractive() {
 		for (let k = 0; k < 5; k += 1) animator.schedule(170 + k * 95, () => audio.play('deal'));
 		animator.schedule(430, () => audio.play('turn'));
 	}
-
 	function startNewGame() {
 		const seed = (baseSeed + seedsUsed * 104729) >>> 0;
 		seedsUsed += 1;
@@ -372,7 +351,6 @@ function bootInteractive() {
 		audio.play('click');
 		updateStatus();
 	}
-
 	function goTitle() {
 		animator.reset();
 		animator.rng = createRng((baseSeed ^ 0x51de) >>> 0);
@@ -384,7 +362,6 @@ function bootInteractive() {
 		audio.play('click');
 		updateStatus();
 	}
-
 	function selectCard(index) {
 		if (!canPlayerAct()) return;
 		const hand = game.players.player.hand;
@@ -392,7 +369,6 @@ function bootInteractive() {
 		ui.selectedHand = index;
 		audio.play('select');
 	}
-
 	function onAction(type, payload = {}) {
 		switch (type) {
 			case 'toggleMute': {
@@ -468,11 +444,9 @@ function bootInteractive() {
 				break;
 		}
 	}
-
 	function onGesture() {
 		audio.unlock();
 	}
-
 	let lastHoverLane = -1;
 	function syncUi() {
 		ui.muted = audio.isMuted();
@@ -481,7 +455,6 @@ function bootInteractive() {
 				if (ui.selectedHand !== -1) ui.selectedHand = -1;
 				if (ui.dragging) ui.dragging = null;
 			}
-			// 只有鼠标刚移到新的圣所时才同步目标圣所，避免键盘 ←→ 被静止的鼠标覆盖
 			if (ui.hoverLane >= 0 && ui.hoverLane !== lastHoverLane && game.phase === 'playerTurn') ui.targetLane = ui.hoverLane;
 			lastHoverLane = ui.hoverLane;
 			if (ui.selectedHand >= game.players.player.hand.length) ui.selectedHand = -1;
@@ -493,18 +466,15 @@ function bootInteractive() {
 			ui.hoverLane = -1;
 		}
 	}
-
 	animator.ambientMode = 'title';
 	updateStatus();
 	const input = createInput(canvas, { getUi: () => ui, getGame: () => game, onAction, onGesture });
 	void input;
 	window.__EMBERCROWN__ = debugApi(() => ui, () => game, () => animator);
-
 	let lastTime = performance.now();
 	function loop(now) {
 		const raw = now - lastTime;
 		lastTime = now;
-		// 限制单帧步长，避免切后台回来时动画瞬移
 		const dt = Math.max(0, Math.min(raw, 50));
 		animator.update(dt);
 		syncUi();
@@ -513,5 +483,4 @@ function bootInteractive() {
 	}
 	requestAnimationFrame(loop);
 }
-
 export { RESOLVE_START };

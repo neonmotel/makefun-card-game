@@ -1,4 +1,3 @@
-// 1280×720 逻辑坐标布局：渲染与输入共用同一份几何数据，避免命中区与画面错位。纯数学，不接触 DOM。
 export const VIEW_W = 1280;
 export const VIEW_H = 720;
 export const HAND_CARD = { w: 138, h: 190 };
@@ -123,7 +122,6 @@ export function handHit(count, raised = [], px, py) {
 	return -1;
 }
 
-// 悬停命中：抬起前后两个矩形都算悬停，避免卡片抬起后指针落到原底边造成反复升降抖动。
 export function handHoverHit(count, selected, dragIndex, prevHover, px, py) {
 	const flags = new Array(count).fill(false);
 	const setFlag = (i) => {

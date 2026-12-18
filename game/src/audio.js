@@ -1,4 +1,3 @@
-// WebAudio 合成音效：全部即时合成，无任何音频文件。AudioContext 在首次用户手势后惰性创建；失败一律静默。
 export function createAudio() {
 	let ctx = null;
 	let master = null;

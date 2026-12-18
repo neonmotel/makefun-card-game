@@ -1,31 +1,25 @@
-// 确定性截图场景：?scene=title|table|victory|defeat。用真实规则数据结构构造局面，交给正式渲染器绘制。
 import { CATALOG_BY_ID, CARD_CATALOG, RESOLVE_START, maxFocusForRound, ROUND_LIMIT } from './config.js';
 import { createRng } from './rules.js';
 import { createUiState } from './state.js';
-
 function handCard(cardId, owner, uid) {
 	const def = CATALOG_BY_ID[cardId];
 	if (!def) throw new Error(`unknown card: ${cardId}`);
 	return { uid, cardId: def.id, suit: def.suit, name: def.name, cost: def.cost, basePower: def.basePower, owner };
 }
-
 function boardCard(cardId, owner, uid, lane, power, bonus, round = 1) {
 	const card = handCard(cardId, owner, uid);
 	return { ...card, power, bonus: bonus !== undefined ? bonus : power - card.basePower, lane, playedRound: round };
 }
-
 function fillerDeck(owner, usedIds, count, prefix) {
 	const pool = CARD_CATALOG.filter((d) => !usedIds.has(d.id)).map((d, i) => handCard(d.id, owner, `${prefix}${i}`));
 	return pool.slice(0, count);
 }
-
 function makeOathItems(duskHand, plan) {
 	return plan.map(([handIndex, lane]) => {
 		const card = duskHand[handIndex];
 		return { handIndex, uid: card.uid, cardId: card.cardId, suit: card.suit, name: card.name, cost: card.cost, lane };
 	});
 }
-
 function baseUi(screen) {
 	const ui = createUiState();
 	ui.screen = screen;
@@ -40,11 +34,9 @@ function baseUi(screen) {
 	ui.muted = false;
 	return ui;
 }
-
 function buildTitle() {
 	return { screen: 'title', game: null, ui: baseUi('title') };
 }
-
 function buildTable() {
 	const aiLanes = [
 		[boardCard('sunlit-herald', 'ai', 's-a-w1', 0, 3, 0, 2)],
@@ -57,7 +49,6 @@ function buildTable() {
 	];
 	const aiUsed = new Set(['sunlit-herald', 'grove-keeper', 'bramble-scout', 'thornweaver', 'wave-warden', 'cinder-squire', 'storm-herald', 'mist-acolyte']);
 	const aiDeck = fillerDeck('ai', aiUsed, 8, 's-a-d');
-
 	const playerLanes = [
 		[boardCard('pyre-captain', 'player', 's-p-w1', 0, 5, 0, 2)],
 		[boardCard('mist-acolyte', 'player', 's-p-h1', 1, 1, 0, 1), boardCard('tidecaller', 'player', 's-p-h2', 1, 3, 0, 3)],
@@ -70,7 +61,6 @@ function buildTable() {
 	];
 	const playerUsed = new Set(['pyre-captain', 'mist-acolyte', 'tidecaller', 'whisper-sprite', 'cinder-squire', 'wave-warden', 'thornweaver', 'storm-herald', 'crown-of-cinders']);
 	const playerDeck = fillerDeck('player', playerUsed, 7, 's-p-d');
-
 	const round = 5;
 	const maxFocus = maxFocusForRound(round);
 	const aiOathItems = makeOathItems(aiHand, [[0, 0], [1, 1]]);
@@ -90,9 +80,12 @@ function buildTable() {
 		lastRoundResult: null,
 		stats: { cardsPlayed: { player: 4, ai: 4 }, damageDealt: { player: 10, ai: 8 }, heals: { player: 2, ai: 1 }, draws: { player: 9, ai: 9 } },
 	};
-	return { screen: 'playing', game, ui: baseUi('playing') };
+	const ui = baseUi('playing');
+	ui.selectedHand = 2;
+	ui.hoverLane = 1;
+	ui.targetLane = 1;
+	return { screen: 'playing', game, ui };
 }
-
 function buildVictory() {
 	const playerLanes = [
 		[boardCard('cinder-squire', 'player', 'v-p-w1', 0, 3, 1, 3), boardCard('crown-of-cinders', 'player', 'v-p-w2', 0, 9, 2, 6)],
@@ -119,7 +112,6 @@ function buildVictory() {
 		handCard('mist-acolyte', 'ai', 'v-a-c7'),
 	];
 	const aiDeck = fillerDeck('ai', aiUsed, 4, 'v-a-d');
-
 	const round = 8;
 	const maxFocus = maxFocusForRound(round);
 	const oathItems = makeOathItems(aiHand, [[6, 1]]);
@@ -141,7 +133,6 @@ function buildVictory() {
 	};
 	return { screen: 'gameover', game, ui: baseUi('gameover') };
 }
-
 function buildDefeat() {
 	const playerLanes = [
 		[boardCard('pyre-captain', 'player', 'l-p-w1', 0, 5, 0, 3)],
@@ -166,7 +157,6 @@ function buildDefeat() {
 		handCard('thornweaver', 'ai', 'l-a-c3'), handCard('abyssal-choir', 'ai', 'l-a-c4'),
 	];
 	const aiDeck = fillerDeck('ai', aiUsed, 6, 'l-a-d');
-
 	const round = 9;
 	const maxFocus = maxFocusForRound(round);
 	const game = {
@@ -187,7 +177,6 @@ function buildDefeat() {
 	};
 	return { screen: 'gameover', game, ui: baseUi('gameover') };
 }
-
 export function buildSceneState(name, seed = 7) {
 	const normalized = String(name || '').toLowerCase();
 	let state;
@@ -198,7 +187,6 @@ export function buildSceneState(name, seed = 7) {
 	if (state.game) state.game.seed = seed >>> 0;
 	return state;
 }
-
 export function stageScene(state, animator, seed = 7) {
 	animator.reset();
 	const rng = createRng((seed >>> 0) ^ 0x9e3779b9);
@@ -222,6 +210,5 @@ export function stageScene(state, animator, seed = 7) {
 	}
 	animator.ambientMode = null;
 }
-
 export const SCENES = ['title', 'table', 'victory', 'defeat'];
 export { RESOLVE_START, ROUND_LIMIT };

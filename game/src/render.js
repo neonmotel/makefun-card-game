@@ -1185,7 +1185,7 @@ function drawResolveBar(ctx, x, y, w, h, ratio, owner, flash) {
 }
 
 /** 顶部左：Dusk Court 面板 */
-function drawDuskHud(ctx, frame) {
+function drawDuskResolvePanel(ctx, frame) {
   const { game, anim, time } = frame;
   const r = RECTS.duskPanel;
   const p = game.players.ai;
@@ -1238,7 +1238,7 @@ function drawDuskHud(ctx, frame) {
 }
 
 /** 底部左：Dawn Court 面板（Resolve + 条 + Focus 点 + 牌库） */
-function drawDawnHud(ctx, frame) {
+function drawDawnResolvePanel(ctx, frame) {
   const { game, anim, time } = frame;
   const r = RECTS.dawnPanel;
   const p = game.players.player;
@@ -1624,6 +1624,12 @@ function drawSpeakerIcon(ctx, cx, cy, muted) {
     ctx.stroke();
   }
   ctx.restore();
+}
+
+// 按 owner 分派到上/下方的 Resolve 面板
+function drawResolvePanel(ctx, frame, owner) {
+  if (owner === 'ai') drawDuskResolvePanel(ctx, frame);
+  else drawDawnResolvePanel(ctx, frame);
 }
 
 // ---------------------------------------------------------------- 手牌与提示
@@ -2627,12 +2633,12 @@ function drawTable(ctx, frame) {
     drawSanctum(ctx, lane, frame);
   }
 
-  drawDuskHud(ctx, frame);
+  drawResolvePanel(ctx, frame, 'ai');
   drawRoundBadge(ctx, game);
   drawDuskHand(ctx, game, ui.hiddenCards);
   drawDeckPile(ctx, 'ai', game.players.ai.deck.length, RECTS.duskDeck, 'below');
   drawOathPanel(ctx, frame);
-  drawDawnHud(ctx, frame);
+  drawResolvePanel(ctx, frame, 'player');
   drawDeckPile(ctx, 'player', game.players.player.deck.length, RECTS.dawnDeck, 'right');
   drawEndTurnButton(ctx, frame);
   drawGlassPill(ctx, RECTS.helpBtn, 'HOW TO PLAY [H]', ui.hoverButton === 'help', { icon: 'help', fontSize: 7.9, spacing: 0.9 });

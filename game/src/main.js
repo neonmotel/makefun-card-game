@@ -600,6 +600,7 @@ function bootInteractive() {
 
   // ------------------------------------------------------------ 每帧同步
 
+  let lastHoverLane = -1;
   function syncUi() {
     ui.muted = audio.isMuted();
     if (ui.screen === 'playing' && game) {
@@ -607,8 +608,14 @@ function bootInteractive() {
         if (ui.selectedHand !== -1) ui.selectedHand = -1;
         if (ui.dragging) ui.dragging = null;
       }
-      if (ui.hoverLane >= 0 && game.phase === 'playerTurn') ui.targetLane = ui.hoverLane;
+      // 只有鼠标刚移到新的圣所时才把目标圣所同步过去，避免键盘 ←→ 被静止的鼠标覆盖
+      if (ui.hoverLane >= 0 && ui.hoverLane !== lastHoverLane && game.phase === 'playerTurn') {
+        ui.targetLane = ui.hoverLane;
+      }
+      lastHoverLane = ui.hoverLane;
       if (ui.selectedHand >= game.players.player.hand.length) ui.selectedHand = -1;
+    } else {
+      lastHoverLane = -1;
     }
     if (ui.screen === 'gameover') {
       ui.hoverHand = -1;

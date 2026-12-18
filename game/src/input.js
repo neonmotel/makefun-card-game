@@ -233,7 +233,7 @@ export function createInput(canvas, api) {
     const ui = api.getUi();
     if (!ui) return;
     const key = event.key;
-    const lower = key.length === 1 ? key.toLowerCase() : key;
+    const lower = key.toLowerCase();
 
     if (lower === 'm') {
       event.preventDefault();
